@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $direccion = $_POST['direccion'] ?? '';
     $tipo_cli = $_POST['tipo_cli'] ?? '';
 
-    $sql = "INSERT INTO cliente (Nombre, DNI, Email, Telefono, Direccion, Tipo_cli)
+    $sql = "INSERT INTO Cliente (Nombre, DNI, Email, Telefono, Direccion, Tipo_cli)
             VALUES (?, ?, ?, ?, ?, ?)";
 
     $consulta = $conexion->prepare($sql);
