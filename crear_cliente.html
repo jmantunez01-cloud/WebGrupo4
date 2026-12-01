@@ -228,7 +228,7 @@
                 </div>
 
                 <div class="pd-20 card-box mb-30">
-                    <form>
+                    <form action="insertar.php" method="POST">
                         <h3 class="form-section-title">Nuevo Registro</h3>
                         <p class="form-description">Ingresa los datos solicitados para dar de alta al cliente en la base de datos.</p>
 
@@ -236,13 +236,13 @@
                             <div class="col-md-6 col-sm-12">
                                 <div class="form-group">
                                     <label>Nombre Completo / Empresa</label>
-                                    <input type="text" class="form-control form-control-custom" placeholder="Nombre del cliente" required>
+                                    <input type="text" name="nombre" class="form-control form-control-custom" placeholder="Nombre del cliente" required>
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12">
                                 <div class="form-group">
                                     <label>DNI / NIF / CIF</label>
-                                    <input type="text" class="form-control form-control-custom" placeholder="Identificación fiscal" required>
+                                    <input type="text" name="dni" class="form-control form-control-custom" placeholder="Identificación fiscal" required>
                                 </div>
                             </div>
                         </div>
@@ -251,25 +251,25 @@
                             <div class="col-md-6 col-sm-12">
                                 <div class="form-group">
                                     <label>Correo Electrónico</label>
-                                    <input type="email" class="form-control form-control-custom" placeholder="ejemplo@correo.com">
+                                    <input type="email" name="email" class="form-control form-control-custom" placeholder="ejemplo@correo.com">
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12">
                                 <div class="form-group">
                                     <label>Teléfono de Contacto</label>
-                                    <input type="tel" class="form-control form-control-custom" placeholder="Número de teléfono">
+                                    <input type="tel" name="telefono" class="form-control form-control-custom" placeholder="Número de teléfono">
                                 </div>
                             </div>
                         </div>
 
                         <div class="form-group">
                             <label>Dirección Postal</label>
-                            <textarea class="form-control form-control-custom" rows="4" placeholder="Dirección completa..."></textarea>
+                            <textarea name="direccion" class="form-control form-control-custom" rows="4" placeholder="Dirección completa..."></textarea>
                         </div>
 
                         <div class="form-group mb-30">
                             <label>Categoría</label>
-                            <select class="form-control form-control-custom select-custom">
+                            <select name="tipo_cli" class="form-control form-control-custom select-custom">
                                 <option>Cliente VIP</option>
                                 <option>Cliente Regular</option>
                                 <option>Nuevo Cliente</option>
