@@ -1,0 +1,22 @@
+# Configuración de Apache para la web de JKVAM
+
+# 1. Redirigir siempre a HTTPS, menos en local (XAMPP)
+#    X-Forwarded-Proto evita un bucle si hay un proxy o balanceador delante.
+#    302 = temporal. Cambiar a 301 cuando esté comprobado en el servidor.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Bloquear carpetas ocultas como .git (.well-known se usa para certificados)
+    RewriteRule (^|/)\.(?!well-known(/|$)) - [F]
+
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=302,L]
+</IfModule>
+
+# 2. Bloquear archivos internos: ocultos, configuración, volcados SQL y documentación
+#    PHP puede seguir leyéndolos con require; solo se impide abrirlos desde el navegador.
+<FilesMatch "(?i)(^\.(?!well-known$)|^config(\.example)?\.php$|^conexion\.php$|\.(sql|md)$|^package(-lock)?\.json$|^gulpfile\.js$|^LICENSE$)">
+    Require all denied
+</FilesMatch>
