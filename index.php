@@ -1,4 +1,5 @@
 <?php
+// Acceso: comprueba usuario y clave con la tabla Tecnicos e inicia la sesion.
 require_once __DIR__ . '/includes/sesion.php';
 
 if (sesion_iniciada()) {
