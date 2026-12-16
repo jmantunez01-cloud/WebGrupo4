@@ -1,175 +1,129 @@
 <?php
 require_once __DIR__ . '/includes/sesion.php';
 exigir_login();
+require_once __DIR__ . '/includes/tickets.php';
+require_once __DIR__ . '/conexion.php';
 
-$titulo = 'Detalle del ticket';
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) ?: 0;
+$ticket = buscar_ticket($conexion, $id);
+$errores = [];
+$error_nota = '';
+$nota = '';
+
+if ($ticket === null) {
+    http_response_code(404);
+} else {
+    $guardado = $ticket; // lo que hay en la base de datos, aunque el formulario tenga errores
+    $listas = [
+        'clientes' => [$ticket['ID_Cliente'] => $ticket['Cliente']],
+        'equipos'  => lista_equipos($conexion),
+        'tecnicos' => lista_tecnicos($conexion),
+        'estados'  => lista_estados($conexion),
+    ];
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'nota') {
+        $nota = is_string($_POST['nota'] ?? null) ? trim($_POST['nota']) : '';
+        if (!csrf_valido()) {
+            $error_nota = 'El formulario ha caducado. Vuelve a enviarlo.';
+        } elseif ($nota === '' || mb_strlen($nota) > 10000) {
+            $error_nota = 'Escribe la nota (máximo 10.000 caracteres).';
+        } else {
+            anadir_nota($conexion, $id, $_SESSION['id_tecnico'], $nota);
+            guardar_aviso('Nota guardada.');
+            header('Location: info_ticket.php?id=' . $id);
+            exit;
+        }
+    } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $ticket = leer_ticket($_POST) + $ticket; // + conserva los campos que no se editan
+        $errores = csrf_valido()
+            ? validar_ticket($ticket, $listas)
+            : ['El formulario ha caducado. Vuelve a enviarlo.'];
+        if (!$errores) {
+            actualizar_ticket($conexion, $guardado, $ticket, $listas, $_SESSION['nombre']);
+            guardar_aviso('Cambios guardados.');
+            header('Location: info_ticket.php?id=' . $id);
+            exit;
+        }
+    }
+
+    $notas = notas_ticket($conexion, $id);
+    $pestanas = [
+        'notas'     => ['Notas de trabajo', array_filter($notas, fn($n) => $n['ID_Tecnico'] !== null)],
+        'historial' => ['Historial', array_filter($notas, fn($n) => $n['ID_Tecnico'] === null)],
+    ];
+}
+
+$titulo = $ticket === null ? 'Ticket no encontrado' : numero_ticket($ticket);
 $css = 'ticket.css';
+$js = 'ticket.js';
 require __DIR__ . '/includes/cabecera.php';
 ?>
     <div class="main-container">
         <div class="pd-ltr-20 xs-pd-20-10">
             <div class="min-height-200px">
-                
+                <?= mostrar_aviso() ?>
+<?php if ($ticket === null): ?>
                 <div class="pd-20 card-box mb-30">
-    <div class="status-stepper d-flex mb-30">
-        <div class="step">Nuevo</div>
-        <div class="step active">En Progreso</div>
-        <div class="step">En Espera</div>
-        <div class="step">Resuelto</div>
-        <div class="step">Cerrado</div>
-        <div class="step">Cancelado</div>
-    </div>
-
-    <form>
-        <div class="row">
-            <div class="col-md-6">
-                <div class="form-group row">
-                    <label class="col-sm-4 col-form-label">Número</label>
-                    <div class="col-sm-8">
-                        <input class="form-control" type="text" value="INC-2026-0417" readonly>
-                    </div>
+                    <p class="mb-0">Ese ticket no existe. <a href="listado_de_tickets.php">Volver al listado</a></p>
                 </div>
-                <div class="form-group row">
-                    <label class="col-sm-4 col-form-label text-danger">* Solicitante <i class="icon-copy dw dw-question"></i></label>
-                    <div class="col-sm-8">
-                        <div class="input-group">
-                            <input type="text" class="form-control" value="Jose Manuel Antunez Gutierrez">
-                            <div class="input-group-append">
-                                <span class="input-group-text"><i class="dw dw-search2"></i></span>
+<?php else: ?>
+                <div class="pd-20 card-box mb-30">
+                    <div class="status-stepper d-flex mb-30">
+<?php foreach ($listas['estados'] as $id_estado => $estado): ?>
+                        <div class="step<?= $id_estado === $guardado['ID_Estado'] ? ' active' : '' ?>"><?= e($estado) ?></div>
+<?php endforeach; ?>
+                    </div>
+
+                    <form method="POST">
+<?php require __DIR__ . '/includes/form_ticket.php'; ?>
+                        <p class="text-muted">
+                            Abierto el <?= fecha_hora($ticket['Fecha_Entrada']) ?><?php if ($ticket['Fecha_Cierre']): ?> · Cerrado el <?= fecha_hora($ticket['Fecha_Cierre']) ?><?php endif; ?>
+                        </p>
+                        <div class="text-right">
+                            <a href="listado_de_tickets.php" class="btn btn-secondary">Volver</a>
+                            <button type="submit" class="btn btn-primary">Actualizar Ticket</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="pd-20 card-box mb-30">
+                    <div class="tab">
+                        <ul class="nav nav-tabs customtab" role="tablist">
+<?php foreach ($pestanas as $clave => [$nombre, $lista]): ?>
+                            <li class="nav-item">
+                                <a class="nav-link<?= $clave === 'notas' ? ' active' : '' ?>" data-toggle="tab" href="#<?= $clave ?>" role="tab"><?= e($nombre) ?> (<?= count($lista) ?>)</a>
+                            </li>
+<?php endforeach; ?>
+                        </ul>
+                        <div class="tab-content pt-20">
+<?php foreach ($pestanas as $clave => [$nombre, $lista]): ?>
+                            <div class="tab-pane fade<?= $clave === 'notas' ? ' show active' : '' ?>" id="<?= $clave ?>" role="tabpanel">
+<?php if ($clave === 'notas'): ?>
+                                <form method="POST" class="mb-20">
+                                    <?= campo_csrf() ?>
+                                    <input type="hidden" name="accion" value="nota">
+<?php if ($error_nota !== ''): ?>
+                                    <div class="alert alert-danger" role="alert"><?= e($error_nota) ?></div>
+<?php endif; ?>
+                                    <textarea name="nota" class="form-control" rows="2" maxlength="10000" placeholder="Añadir nueva nota de trabajo..." aria-label="Nueva nota" required><?= e($nota) ?></textarea>
+                                    <button type="submit" class="btn btn-primary btn-sm mt-10">Guardar Nota</button>
+                                </form>
+<?php endif; ?>
+<?php if (!$lista): ?>
+                                <p class="text-muted">Todavía no hay nada.</p>
+<?php endif; ?>
+<?php foreach ($lista as $entrada): ?>
+                                <div class="p-2 border-bottom">
+                                    <strong><?= fecha_hora($entrada['Fecha']) ?><?= $entrada['Nombre'] === null ? '' : ' - ' . e($entrada['Nombre']) ?>:</strong>
+                                    <?= nl2br(e($entrada['Texto'])) ?>
+                                </div>
+<?php endforeach; ?>
                             </div>
+<?php endforeach; ?>
                         </div>
                     </div>
                 </div>
-                <div class="form-group row">
-                    <label class="col-sm-4 col-form-label text-danger">* Teléfono <i class="icon-copy dw dw-question"></i></label>
-                    <div class="col-sm-8">
-                        <div class="input-group">
-                            <input type="text" class="form-control" value="+34 600 000 000">
-                            <div class="input-group-append">
-                                <span class="input-group-text"><i class="icon-copy dw dw-phone-call"></i></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="form-group row">
-                    <label class="col-sm-4 col-form-label text-danger">* Ubicación <i class="icon-copy dw dw-question"></i></label>
-                    <div class="col-sm-8">
-                        <div class="input-group">
-                            <input type="text" class="form-control" value="Oficina Central - Planta 2">
-                            <div class="input-group-append">
-                                <span class="input-group-text"><i class="dw dw-search2"></i></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="form-group row">
-                    <label class="col-sm-4 col-form-label">Categoría</label>
-                    <div class="col-sm-8">
-                        <select class="custom-select form-control">
-                            <option>Software</option>
-                            <option selected>Hardware</option>
-                            <option>Redes</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-6">
-                <div class="form-group row">
-                    <label class="col-sm-4 col-form-label">Estado</label>
-                    <div class="col-sm-8">
-                        <select class="custom-select form-control">
-                            <option>Nuevo</option>
-                            <option selected>En curso</option>
-                            <option>Pendiente de proveedor</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="form-group row">
-                    <label class="col-sm-4 col-form-label">Impacto</label>
-                    <div class="col-sm-8">
-                        <select class="custom-select form-control">
-                            <option>1 - Extremo</option>
-                            <option selected>2 - Alto</option>
-                            <option>3 - Bajo</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="form-group row">
-                    <label class="col-sm-4 col-form-label">Prioridad</label>
-                    <div class="col-sm-8">
-                        <input class="form-control" type="text" value="2 - Alta" readonly style="background-color: #fff3cd; font-weight: bold;">
-                    </div>
-                </div>
-                <div class="form-group row">
-                    <label class="col-sm-4 col-form-label text-primary">Asignado a <i class="icon-copy dw dw-question"></i></label>
-                    <div class="col-sm-8">
-                        <div class="input-group">
-                            <input type="text" class="form-control" value="Técnico de Guardia Nivel 1">
-                            <div class="input-group-append">
-                                <span class="input-group-text"><i class="dw dw-search2"></i></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="form-group row">
-                    <label class="col-sm-4 col-form-label">Abierto el</label>
-                    <div class="col-sm-8">
-                        <input class="form-control" type="text" value="2026-04-17 12:00:15" readonly>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="form-group row">
-            <label class="col-sm-2 col-form-label text-danger">* Resumen</label>
-            <div class="col-sm-10">
-                <input class="form-control" type="text" value="Portátil no arranca tras actualización de BIOS">
-            </div>
-        </div>
-        <div class="form-group row">
-            <label class="col-sm-2 col-form-label">Descripción</label>
-            <div class="col-sm-10">
-                <textarea class="form-control" rows="3">El usuario reporta que después de aplicar las actualizaciones críticas del sistema, el equipo (Acer Aspire 3) se apaga y al encender muestra pantalla negra. No emite pitidos de error.</textarea>
-            </div>
-        </div>
-
-        <div class="tab mt-30">
-            <ul class="nav nav-tabs customtab" role="tablist">
-                <li class="nav-item">
-                    <a class="nav-link active" data-toggle="tab" href="#notes" role="tab">Notas de Trabajo</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" data-toggle="tab" href="#history" role="tab">Historial</a>
-                </li>
-            </ul>
-            <div class="tab-content">
-                <div class="tab-pane fade show active" id="notes" role="tabpanel">
-                    <div class="pd-20 bg-light" style="border: 1px solid #dee2e6; border-top: none;">
-                        <div class="mb-10 p-2 border-bottom">
-                            <strong>12:05 - Sistema:</strong> Ticket asignado automáticamente al grupo 'Soporte Hardware'.
-                        </div>
-                        <div class="mb-10 p-2 border-bottom">
-                            <strong>12:10 - Técnico:</strong> He contactado con el usuario. Voy a proceder a realizar un drenaje de energía y re-flasheo manual.
-                        </div>
-                        <textarea class="form-control mt-10" placeholder="Añadir nueva nota de trabajo..."></textarea>
-                        <button type="button" class="btn btn-primary btn-sm mt-10">Guardar Nota</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="text-right mt-20">
-            <button type="button" class="btn btn-secondary">Cancelar</button>
-            <button type="button" class="btn btn-info text-white">
-                <i class="icon-copy dw dw-invoice"></i> <a href="Factura JKVAM Solutions.pdf" target="_blank" class="text-white">Facturación</a>
-            </button>
-            <button type="submit" class="btn btn-primary">Actualizar Ticket</button>
-        </div>
-        
-    </form>
-</div>
-                
+<?php endif; ?>
             </div>
         </div>
     </div>

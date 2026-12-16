@@ -9,5 +9,8 @@
     <script src="src/plugins/datatables/js/responsive.bootstrap4.min.js"></script>
     <script src="<?= recurso('js/tablas.js') ?>"></script>
 <?php endif; ?>
+<?php if (!empty($js)): ?>
+    <script src="<?= recurso("js/$js") ?>"></script>
+<?php endif; ?>
 </body>
 </html>

@@ -24,6 +24,10 @@ try {
         $config['puerto']
     );
     $conexion->set_charset('utf8mb4');
+
+    // El hosting puede estar en otra zona horaria: PHP y MySQL usan la hora de España
+    date_default_timezone_set('Europe/Madrid');
+    $conexion->query("SET time_zone = '" . date('P') . "'");
 } catch (mysqli_sql_exception $e) {
     // El detalle va al registro del servidor, no al visitante
     error_log('JKVAM: error de conexión: ' . $e->getMessage());

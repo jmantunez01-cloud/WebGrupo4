@@ -50,6 +50,7 @@ require __DIR__ . '/includes/cabecera.php';
 <?php if ($cliente === null): ?>
                     <p class="mb-0">Ese cliente no existe. <a href="listado_clientes.php">Volver al listado</a></p>
 <?php else: ?>
+                    <a href="crear_ticket.php?cliente=<?= $id ?>" class="btn btn-outline-primary pull-right">Crear ticket</a>
                     <h3 class="form-section-title">Datos Personales</h3>
                     <p class="form-description">Cliente n.º <?= $id ?>, dado de alta el <?= date('d/m/Y', strtotime($cliente['Fecha_Alta'])) ?>.</p>
 <?php require __DIR__ . '/includes/form_cliente.php'; ?>
