@@ -2,6 +2,7 @@
 require_once __DIR__ . '/includes/sesion.php';
 exigir_login();
 require_once __DIR__ . '/includes/tickets.php';
+require_once __DIR__ . '/includes/facturas.php';
 require_once __DIR__ . '/conexion.php';
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) ?: 0;
@@ -46,6 +47,7 @@ if ($ticket === null) {
         }
     }
 
+    $id_factura = factura_de_ticket($conexion, $id);
     $notas = notas_ticket($conexion, $id);
     $pestanas = [
         'notas'     => ['Notas de trabajo', array_filter($notas, fn($n) => $n['ID_Tecnico'] !== null)],
@@ -80,6 +82,11 @@ require __DIR__ . '/includes/cabecera.php';
                             Abierto el <?= fecha_hora($ticket['Fecha_Entrada']) ?><?php if ($ticket['Fecha_Cierre']): ?> · Cerrado el <?= fecha_hora($ticket['Fecha_Cierre']) ?><?php endif; ?>
                         </p>
                         <div class="text-right">
+<?php if (es_admin() && $id_factura !== null): ?>
+                            <a href="factura.php?id=<?= $id_factura ?>" class="btn btn-info text-white">Ver factura</a>
+<?php elseif (es_admin() && in_array($guardado['ID_Estado'], ESTADOS_FACTURABLES, true)): ?>
+                            <a href="crear_factura.php?ticket=<?= $id ?>" class="btn btn-info text-white">Facturar</a>
+<?php endif; ?>
                             <a href="listado_de_tickets.php" class="btn btn-secondary">Volver</a>
                             <button type="submit" class="btn btn-primary">Actualizar Ticket</button>
                         </div>

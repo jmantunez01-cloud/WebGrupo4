@@ -94,6 +94,9 @@
                             <li><a href="crear_ticket.php">Crear ticket</a></li>
                             <li><a href="listado_clientes.php">Listado de clientes</a></li>
                             <li><a href="crear_cliente.php">Crear cliente</a></li>
+<?php if (es_admin()): ?>
+                            <li><a href="listado_facturas.php">Facturas</a></li>
+<?php endif; ?>
                         </ul>
                     </li>
                 </ul>

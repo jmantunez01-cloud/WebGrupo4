@@ -43,6 +43,20 @@ function exigir_login(): void
     }
 }
 
+function es_admin(): bool
+{
+    return ($_SESSION['rol'] ?? '') === 'admin';
+}
+
+function exigir_admin(): void
+{
+    exigir_login();
+    if (!es_admin()) {
+        http_response_code(403);
+        exit('Esta página es solo para administradores. <a href="listado_de_tickets.php">Volver</a>');
+    }
+}
+
 // Cualquier error no controlado va al registro del servidor, no al visitante
 set_exception_handler(function (Throwable $error): void {
     error_log('JKVAM: ' . $error);

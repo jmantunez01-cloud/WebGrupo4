@@ -35,3 +35,10 @@ jobs:
           package-lock.json
           config.example.php
           herramientas/**
+
+    - name: 🔎 Comprobar que los archivos han llegado completos
+      run: python3 .github/comprobar_subida.py
+      env:
+        FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+        FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
