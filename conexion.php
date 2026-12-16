@@ -16,12 +16,19 @@ $config = require $archivo_config;
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 try {
-    $conexion = new mysqli(
+    $conexion = mysqli_init();
+    // Con ssl_ca, la conexión va cifrada y se comprueba la identidad del servidor
+    if (!empty($config['ssl_ca'])) {
+        $conexion->ssl_set(null, null, $config['ssl_ca'], null, null);
+    }
+    $conexion->real_connect(
         $config['servidor'],
         $config['usuario'],
         $config['password'],
         $config['basedatos'],
-        $config['puerto']
+        $config['puerto'],
+        null,
+        empty($config['ssl_ca']) ? 0 : MYSQLI_CLIENT_SSL
     );
     $conexion->set_charset('utf8mb4');
 

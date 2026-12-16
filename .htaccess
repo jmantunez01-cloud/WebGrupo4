@@ -9,6 +9,8 @@
     # Bloquear carpetas ocultas como .git (.well-known se usa para certificados)
     RewriteRule (^|/)\.(?!well-known(/|$)) - [F]
 
+    # Un servidor sin certificado puede desactivarlo: ver herramientas/apache-aws.conf
+    RewriteCond %{ENV:JKVAM_SIN_HTTPS} !=1
     RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
     RewriteCond %{HTTPS} !=on
     RewriteCond %{HTTP:X-Forwarded-Proto} !=https

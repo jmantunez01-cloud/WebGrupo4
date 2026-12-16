@@ -8,4 +8,6 @@ return [
     'password'  => 'contraseña_mysql',
     'basedatos' => 'nombre_base_datos',
     'puerto'    => 3306,
+    // Opcional, para RDS: certificado con el que cifrar la conexión
+    // 'ssl_ca' => '/etc/pki/rds/global-bundle.pem',
 ];
