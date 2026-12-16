@@ -10,15 +10,7 @@ $opciones = function (array $lista, int|string|null $elegido): void {
 };
 ?>
                         <?= campo_csrf() ?>
-<?php if ($errores): ?>
-                        <div class="alert alert-danger" role="alert">
-                            <ul class="mb-0">
-<?php foreach ($errores as $error): ?>
-                                <li><?= e($error) ?></li>
-<?php endforeach; ?>
-                            </ul>
-                        </div>
-<?php endif; ?>
+                        <?= mostrar_errores($errores) ?>
                         <div class="row">
                             <div class="col-md-6">
 <?php if (isset($ticket['ID_Ticket'])): ?>

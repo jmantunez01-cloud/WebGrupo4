@@ -65,6 +65,17 @@ function mostrar_aviso(): string
     return $texto === '' ? '' : '<div class="alert alert-success" role="alert">' . e($texto) . '</div>';
 }
 
+// Lista de errores de un formulario; vacío si no hay ninguno
+function mostrar_errores(array $errores): string
+{
+    if (!$errores) {
+        return '';
+    }
+    return '<div class="alert alert-danger" role="alert"><ul class="mb-0"><li>'
+        . implode('</li><li>', array_map('e', $errores))
+        . '</li></ul></div>';
+}
+
 // Escapa un texto para mostrarlo en HTML (evita XSS)
 function e(?string $texto): string
 {

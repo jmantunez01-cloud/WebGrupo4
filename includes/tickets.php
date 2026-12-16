@@ -205,6 +205,18 @@ function notas_ticket(mysqli $conexion, int $id_ticket): array
     return $consulta->get_result()->fetch_all(MYSQLI_ASSOC);
 }
 
+function tickets_cliente(mysqli $conexion, int $id_cliente): array
+{
+    $consulta = $conexion->prepare(
+        'SELECT t.ID_Ticket, t.Resumen, t.ID_Estado, t.Fecha_Entrada, es.Nombre_Estado
+         FROM Tickets t JOIN Estado_Tickets es ON es.ID_Estado = t.ID_Estado
+         WHERE t.ID_Cliente = ? ORDER BY t.Fecha_Entrada DESC, t.ID_Ticket DESC'
+    );
+    $consulta->bind_param('i', $id_cliente);
+    $consulta->execute();
+    return $consulta->get_result()->fetch_all(MYSQLI_ASSOC);
+}
+
 function buscar_ticket(mysqli $conexion, int $id): ?array
 {
     $consulta = $conexion->prepare(
