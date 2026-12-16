@@ -34,3 +34,4 @@ jobs:
           package.json
           package-lock.json
           config.example.php
+          herramientas/**

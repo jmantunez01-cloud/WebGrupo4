@@ -1,0 +1,93 @@
+/* Crear ticket y detalle del ticket */
+
+/* Barra de estado tipo flecha */
+.status-stepper {
+    display: flex;
+    width: 100%;
+    background: #f1f5f9;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+}
+.step {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    color: #64748b;
+    position: relative;
+    background: #f8fafc;
+    margin-right: 2px;
+    font-size: 13px;
+    clip-path: polygon(95% 0%, 100% 50%, 95% 100%, 0% 100%, 5% 50%, 0% 0%);
+    transition: all 0.3s;
+}
+.step:first-child {
+    clip-path: polygon(95% 0%, 100% 50%, 95% 100%, 0% 100%, 0% 0%);
+}
+.step.active {
+    background: #007bff;
+    color: white;
+    font-weight: 600;
+}
+
+/* Formulario */
+.card-box {
+    background-color: #ffffff !important;
+    color: #334155 !important;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+.form-control,
+.custom-select {
+    background-color: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #1e293b !important;
+}
+.form-control:focus {
+    border-color: #007bff !important;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+.form-control[readonly] {
+    background-color: #f8fafc !important;
+}
+.input-group-text {
+    background-color: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #475569 !important;
+}
+label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #475569;
+}
+.text-danger {
+    color: #ef4444 !important;
+}
+
+/* Botón de crear ticket */
+.btn-create-ticket {
+    background-color: #007bff;
+    border: none;
+    color: white;
+    padding: 12px 30px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0, 123, 255, 0.2);
+}
+.btn-create-ticket:hover {
+    background-color: #0056b3;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 12px rgba(0, 123, 255, 0.3);
+    color: white;
+}
+
+/* Pestañas */
+.nav-tabs.customtab .nav-link {
+    color: #64748b;
+}
+.nav-tabs.customtab .nav-link.active {
+    color: #007bff !important;
+    border-bottom: 3px solid #007bff !important;
+}

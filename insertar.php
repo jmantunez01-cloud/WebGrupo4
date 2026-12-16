@@ -1,8 +1,16 @@
 <?php
 
+require_once __DIR__ . '/includes/sesion.php';
+exigir_login();
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    require_once "conexion.php";
+    if (!csrf_valido()) {
+        http_response_code(403);
+        exit('El formulario ha caducado. Vuelve atrás, recarga la página e inténtalo de nuevo.');
+    }
+
+    require_once __DIR__ . '/conexion.php';
 
     $nombre = $_POST['nombre'] ?? '';
     $dni = $_POST['dni'] ?? '';
@@ -43,6 +51,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 
 <br><br>
-<a href="crear_cliente.html">Volver al formulario</a>
+<a href="crear_cliente.php">Volver al formulario</a>
 <br>
-<a href="listado_clientes.html">Ver clientes</a>
+<a href="listado_clientes.php">Ver clientes</a>

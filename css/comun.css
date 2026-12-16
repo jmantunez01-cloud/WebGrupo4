@@ -1,0 +1,42 @@
+/* Estilos comunes a todas las páginas privadas */
+
+.main-container {
+    padding-top: 80px; /* Espacio para el header fijo */
+}
+
+/* Buscador de la barra superior */
+.header-left .search-input {
+    border-radius: 20px;
+    padding-left: 35px;
+}
+
+/* Cerrar sesión es un botón con aspecto de enlace del menú */
+button.dropdown-item {
+    cursor: pointer;
+}
+
+/* Tablas */
+.table thead th {
+    background-color: #1e3a8a;
+    color: #ffffff;
+    font-weight: 600;
+    border-bottom: 2px solid #111;
+}
+.table-bordered,
+.table-bordered th,
+.table-bordered td {
+    border: 1px solid #dee2e6;
+}
+.table-striped tbody tr:nth-of-type(odd) {
+    background-color: #f8fafc;
+}
+
+@media (max-width: 767px) {
+    .header-left .header-search {
+        display: none;
+    }
+    .main-container {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+}
