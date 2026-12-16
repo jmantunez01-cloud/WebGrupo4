@@ -10,20 +10,26 @@ $error = '';
 $usuario = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $usuario = is_string($_POST['usuario'] ?? null) ? trim($_POST['usuario']) : '';
+    $usuario = is_string($_POST['usuario'] ?? null) ? mb_substr(trim($_POST['usuario']), 0, 50) : '';
     $contrasena = is_string($_POST['contrasena'] ?? null) ? $_POST['contrasena'] : '';
 
     if (!csrf_valido()) {
         $error = 'La página ha caducado. Inténtalo de nuevo.';
     } else {
         require_once __DIR__ . '/conexion.php';
+        require_once __DIR__ . '/includes/intentos.php';
+        $ip = $_SERVER['REMOTE_ADDR'];
 
         $consulta = $conexion->prepare('SELECT ID_Tecnico, Nombre, Rol, Password_Hash FROM Tecnicos WHERE Usuario = ?');
         $consulta->bind_param('s', $usuario);
         $consulta->execute();
         $tecnico = $consulta->get_result()->fetch_assoc();
 
-        if (isset($tecnico['Password_Hash'])) {
+        $bloqueado = acceso_bloqueado($conexion, $usuario, $ip);
+
+        if ($bloqueado) {
+            $correcto = false; // ni siquiera se comprueba la contraseña
+        } elseif (isset($tecnico['Password_Hash'])) {
             $correcto = password_verify($contrasena, $tecnico['Password_Hash']);
         } else {
             // Tarda lo mismo que una comprobación real, para no revelar qué usuarios existen
@@ -32,6 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($correcto) {
+            borrar_fallos($conexion, $usuario, $ip);
             // Identificador nuevo al entrar: evita la fijación de sesión
             session_regenerate_id(true);
             $_SESSION = [
@@ -44,7 +51,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
-        $error = 'Usuario o contraseña incorrectos.';
+        if ($bloqueado) {
+            http_response_code(429);
+            $error = 'Demasiados intentos fallidos. Espera ' . MINUTOS_BLOQUEO . ' minutos y vuelve a probar.';
+        } else {
+            anotar_fallo($conexion, $usuario, $ip);
+            $error = 'Usuario o contraseña incorrectos.';
+        }
     }
 }
 ?>
