@@ -63,6 +63,7 @@
                         <span class="user-name"><?= e($_SESSION['nombre']) ?></span>
                     </a>
                     <div class="dropdown-menu dropdown-menu-right dropdown-menu-icon-list">
+                        <a class="dropdown-item" href="mi_contrasena.php"><i class="dw dw-padlock1"></i> Cambiar contraseña</a>
                         <form action="cerrar_sesion.php" method="POST">
                             <?= campo_csrf() ?>
                             <button type="submit" class="dropdown-item"><i class="dw dw-logout"></i> Cerrar sesión</button>
@@ -96,6 +97,7 @@
                             <li><a href="crear_cliente.php">Crear cliente</a></li>
 <?php if (es_admin()): ?>
                             <li><a href="listado_facturas.php">Facturas</a></li>
+                            <li><a href="listado_tecnicos.php">Técnicos</a></li>
 <?php endif; ?>
                         </ul>
                     </li>

@@ -40,14 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($correcto) {
             borrar_fallos($conexion, $usuario, $ip);
-            // Identificador nuevo al entrar: evita la fijación de sesión
-            session_regenerate_id(true);
-            $_SESSION = [
-                'id_tecnico'       => $tecnico['ID_Tecnico'],
-                'nombre'           => $tecnico['Nombre'],
-                'rol'              => $tecnico['Rol'],
-                'ultima_actividad' => time(),
-            ];
+            iniciar_sesion($tecnico);
             header('Location: listado_de_tickets.php');
             exit;
         }

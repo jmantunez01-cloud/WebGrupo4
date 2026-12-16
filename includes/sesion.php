@@ -35,12 +35,51 @@ function sesion_iniciada(): bool
     return isset($_SESSION['id_tecnico']);
 }
 
+// Resumen del hash de la contraseña. Se guarda en la sesión para detectar si ha
+// cambiado, sin copiar ahí el hash real.
+function huella_contrasena(string $hash): string
+{
+    return hash('sha256', $hash);
+}
+
+function iniciar_sesion(array $tecnico): void
+{
+    // Identificador nuevo al entrar: evita la fijación de sesión
+    session_regenerate_id(true);
+    $_SESSION = [
+        'id_tecnico'       => $tecnico['ID_Tecnico'],
+        'nombre'           => $tecnico['Nombre'],
+        'rol'              => $tecnico['Rol'],
+        'huella'           => huella_contrasena($tecnico['Password_Hash']),
+        'ultima_actividad' => time(),
+    ];
+}
+
+// Comprueba la cuenta en cada página: si un administrador quita el acceso, cambia
+// el rol o la contraseña, se aplica al momento y no cuando caduque la sesión.
 function exigir_login(): void
 {
-    if (!sesion_iniciada()) {
-        header('Location: index.php');
-        exit;
+    global $conexion;
+
+    if (sesion_iniciada()) {
+        require_once __DIR__ . '/../conexion.php';
+        $consulta = $conexion->prepare('SELECT Nombre, Rol, Password_Hash FROM Tecnicos WHERE ID_Tecnico = ?');
+        $consulta->bind_param('i', $_SESSION['id_tecnico']);
+        $consulta->execute();
+        $tecnico = $consulta->get_result()->fetch_assoc();
+
+        if (isset($tecnico['Password_Hash'])
+            && hash_equals(huella_contrasena($tecnico['Password_Hash']), $_SESSION['huella'] ?? '')) {
+            $_SESSION['nombre'] = $tecnico['Nombre'];
+            $_SESSION['rol'] = $tecnico['Rol'];
+            return;
+        }
+        $_SESSION = [];
+        session_regenerate_id(true);
     }
+
+    header('Location: index.php');
+    exit;
 }
 
 function es_admin(): bool
