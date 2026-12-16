@@ -1,6 +1,7 @@
 <?php
 // Datos, validación y guardado de los equipos de los clientes.
 
+// Opciones del desplegable de tipo
 const TIPOS_EQUIPO = ['Sobremesa', 'Portátil', 'Servidor', 'Impresora', 'Dispositivo de red', 'Móvil o tableta', 'Otro'];
 
 const EQUIPO_VACIO = ['Tipo_Equipo' => 'Sobremesa', 'Marca' => '', 'Modelo' => '', 'Num_Serie' => ''];

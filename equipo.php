@@ -1,5 +1,5 @@
 <?php
-// Añadir un equipo (equipo.php?cliente=2) o editar uno existente (equipo.php?id=5)
+// Pantalla para añadir un equipo (equipo.php?cliente=2) o editar uno existente (equipo.php?id=5)
 require_once __DIR__ . '/includes/sesion.php';
 exigir_login();
 require_once __DIR__ . '/includes/clientes.php';
