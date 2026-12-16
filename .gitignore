@@ -2,3 +2,6 @@
 /node_modules/
 .sass-cache/
 .npmignore
+
+# Credenciales de cada entorno
+/config.php

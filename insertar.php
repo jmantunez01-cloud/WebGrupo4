@@ -14,21 +14,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $sql = "INSERT INTO Cliente (Nombre, DNI, Email, Telefono, Direccion, Tipo_cli)
             VALUES (?, ?, ?, ?, ?, ?)";
 
-    $consulta = $conexion->prepare($sql);
+    try {
+        $consulta = $conexion->prepare($sql);
+        $consulta->bind_param("ssssss", $nombre, $dni, $email, $telefono, $direccion, $tipo_cli);
+        $consulta->execute();
+        $consulta->close();
 
-    if (!$consulta) {
-        die("Error al preparar la consulta: " . $conexion->error);
-    }
-
-    $consulta->bind_param("ssssss", $nombre, $dni, $email, $telefono, $direccion, $tipo_cli);
-
-    if ($consulta->execute()) {
         echo "Cliente registrado correctamente.";
-    } else {
-        echo "Error al insertar los datos: " . $consulta->error;
+    } catch (mysqli_sql_exception $e) {
+        // 1062 = valor duplicado en una clave única (el DNI)
+        if ($e->getCode() === 1062) {
+            http_response_code(409);
+            echo "Ya existe un cliente con ese DNI.";
+        } else {
+            // El detalle va al registro del servidor, no al visitante
+            error_log('JKVAM: error al insertar cliente: ' . $e->getMessage());
+            http_response_code(500);
+            echo "No se ha podido registrar el cliente.";
+        }
     }
 
-    $consulta->close();
     $conexion->close();
 
 } else {

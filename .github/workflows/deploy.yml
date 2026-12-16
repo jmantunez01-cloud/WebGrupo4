@@ -21,3 +21,16 @@ jobs:
         password: ${{ secrets.FTP_PASSWORD }}
         local-dir: ./
         server-dir: ./htdocs/ # Importante: En InfinityFree la web pública va en htdocs
+        # Archivos internos que no deben publicarse en la web.
+        # Las tres primeras líneas son las exclusiones por defecto de la acción.
+        exclude: |
+          **/.git*
+          **/.git*/**
+          **/node_modules/**
+          **/*.sql
+          *.md
+          LICENSE
+          gulpfile.js
+          package.json
+          package-lock.json
+          config.example.php
