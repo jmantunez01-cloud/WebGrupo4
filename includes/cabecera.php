@@ -23,9 +23,9 @@
     <link rel="stylesheet" href="src/plugins/datatables/css/responsive.bootstrap4.min.css" />
 <?php endif; ?>
     <link rel="stylesheet" href="vendors/styles/style.css" />
-    <link rel="stylesheet" href="css/comun.css" />
+    <link rel="stylesheet" href="<?= recurso('css/comun.css') ?>" />
 <?php if (!empty($css)): ?>
-    <link rel="stylesheet" href="css/<?= e($css) ?>" />
+    <link rel="stylesheet" href="<?= recurso("css/$css") ?>" />
 <?php endif; ?>
 </head>
 <body>

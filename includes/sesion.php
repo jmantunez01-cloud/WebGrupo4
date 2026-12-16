@@ -43,10 +43,39 @@ function exigir_login(): void
     }
 }
 
+// Cualquier error no controlado va al registro del servidor, no al visitante
+set_exception_handler(function (Throwable $error): void {
+    error_log('JKVAM: ' . $error);
+    if (!headers_sent()) {
+        http_response_code(500);
+    }
+    echo 'Ha ocurrido un error. Inténtalo de nuevo más tarde.';
+});
+
+// Mensaje que se muestra una sola vez, en la siguiente página que se abra
+function guardar_aviso(string $texto): void
+{
+    $_SESSION['aviso'] = $texto;
+}
+
+function mostrar_aviso(): string
+{
+    $texto = $_SESSION['aviso'] ?? '';
+    unset($_SESSION['aviso']);
+    return $texto === '' ? '' : '<div class="alert alert-success" role="alert">' . e($texto) . '</div>';
+}
+
 // Escapa un texto para mostrarlo en HTML (evita XSS)
 function e(?string $texto): string
 {
     return htmlspecialchars($texto ?? '', ENT_QUOTES, 'UTF-8');
+}
+
+// Añade la fecha del archivo a su dirección (css/comun.css?v=...): el hosting
+// los deja 30 días en caché y, sin esto, los cambios no llegarían al navegador.
+function recurso(string $ruta): string
+{
+    return e($ruta . '?v=' . filemtime(__DIR__ . '/../' . $ruta));
 }
 
 // Token CSRF: demuestra que el formulario se ha enviado desde nuestra web

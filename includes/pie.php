@@ -7,7 +7,7 @@
     <script src="src/plugins/datatables/js/dataTables.bootstrap4.min.js"></script>
     <script src="src/plugins/datatables/js/dataTables.responsive.min.js"></script>
     <script src="src/plugins/datatables/js/responsive.bootstrap4.min.js"></script>
-    <script src="js/tablas.js"></script>
+    <script src="<?= recurso('js/tablas.js') ?>"></script>
 <?php endif; ?>
 </body>
 </html>

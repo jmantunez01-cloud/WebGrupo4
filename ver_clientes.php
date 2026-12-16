@@ -1,75 +1,59 @@
 <?php
 require_once __DIR__ . '/includes/sesion.php';
 exigir_login();
+require_once __DIR__ . '/includes/clientes.php';
+require_once __DIR__ . '/conexion.php';
+
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) ?: 0;
+$cliente = buscar_cliente($conexion, $id);
+$errores = [];
+
+if ($cliente === null) {
+    http_response_code(404);
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $fecha_alta = $cliente['Fecha_Alta'];
+    $cliente = leer_cliente($_POST) + ['Fecha_Alta' => $fecha_alta];
+
+    if (!csrf_valido()) {
+        $errores = ['El formulario ha caducado. Vuelve a enviarlo.'];
+    } else {
+        $errores = guardar_cliente($conexion, $cliente, $id);
+        if (!$errores) {
+            guardar_aviso('Cambios guardados.');
+            header('Location: ver_clientes.php?id=' . $id);
+            exit;
+        }
+    }
+}
 
 $titulo = 'Detalle del cliente';
+$css = 'cliente.css';
+$texto_boton = 'Guardar Cambios';
 require __DIR__ . '/includes/cabecera.php';
 ?>
     <div class="main-container">
         <div class="pd-ltr-20 xs-pd-20-10">
             <div class="min-height-200px">
-                
                 <div class="page-header">
-                    <div class="row">
-                        <div class="col-md-12 col-sm-12">
-                            <h2 class="text-primary h2">Información de Clientes</h2>
-                            <nav aria-label="breadcrumb" role="navigation">
-                                <ol class="breadcrumb">
-                                    <li class="breadcrumb-item"><a href="listado_de_tickets.php">Inicio</a></li>
-                                    <li class="breadcrumb-item active" aria-current="page">Detalles del Cliente</li>
-                                </ol>
-                            </nav>
-                        </div>
-                    </div>
+                    <h2 class="page-title">Información del Cliente</h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="listado_clientes.php">Clientes</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Detalles del Cliente</li>
+                        </ol>
+                    </nav>
                 </div>
 
+                <?= mostrar_aviso() ?>
+
                 <div class="pd-20 card-box mb-30">
-                    <form>
-                        <h4 class="text-blue h4 mb-20">Datos Personales</h4>
-                        <div class="form-group row">
-                            <label class="col-sm-12 col-md-2 col-form-label">Nombre / Empresa</label>
-                            <div class="col-sm-12 col-md-10">
-                                <input class="form-control" type="text" value="Juan Pérez García">
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-sm-12 col-md-2 col-form-label">DNI / NIF</label>
-                            <div class="col-sm-12 col-md-10">
-                                <input class="form-control" type="text" value="12345678X">
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-sm-12 col-md-2 col-form-label">Email</label>
-                            <div class="col-sm-12 col-md-10">
-                                <input class="form-control" value="juan.perez@ejemplo.com" type="email">
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-sm-12 col-md-2 col-form-label">Teléfono</label>
-                            <div class="col-sm-12 col-md-10">
-                                <input class="form-control" value="+34 600 000 000" type="tel">
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-sm-12 col-md-2 col-form-label">Dirección</label>
-                            <div class="col-sm-12 col-md-10">
-                                <textarea class="form-control">Calle Falsa 123, Puerta B, 28001 Madrid, España</textarea>
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-sm-12 col-md-2 col-form-label">Categoría</label>
-                            <div class="col-sm-12 col-md-10">
-                                <select class="custom-select col-12">
-                                    <option selected>Cliente VIP</option>
-                                    <option>Cliente Regular</option>
-                                    <option>Nuevo Cliente</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
-                        </div>
-                    </form>
+<?php if ($cliente === null): ?>
+                    <p class="mb-0">Ese cliente no existe. <a href="listado_clientes.php">Volver al listado</a></p>
+<?php else: ?>
+                    <h3 class="form-section-title">Datos Personales</h3>
+                    <p class="form-description">Cliente n.º <?= $id ?>, dado de alta el <?= date('d/m/Y', strtotime($cliente['Fecha_Alta'])) ?>.</p>
+<?php require __DIR__ . '/includes/form_cliente.php'; ?>
+<?php endif; ?>
                 </div>
             </div>
         </div>
